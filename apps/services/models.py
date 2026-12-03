@@ -1,8 +1,25 @@
 """Modelos del catálogo de servicios de MS Electrical."""
 
 from django.db import models
+from django.templatetags.static import static
 from django.utils.text import slugify
 from apps.core.image_utils import optimize_uploaded_image
+
+# Ilustraciones en static/images/services/<slug>.webp para servicios
+# que todavía no tienen fotografías cargadas.
+SERVICE_CARD_FALLBACKS = {
+    "puertas-metalicas",
+    "puertas-metalicas-tipo-madera",
+    "puertas-seccionales",
+    "automatizacion-de-portones",
+    "elaboracion-de-expedientes-de-banco-de-medidores",
+    "cerraduras-inteligentes",
+    "control-de-acceso",
+    "domotica",
+    "instalaciones-electricas",
+    "puestas-a-tierra",
+    "impresion-3d",
+}
 
 def generate_unique_slug(model, value, current_pk=None):
     """Genera un identificador URL único a partir de un texto."""
@@ -214,6 +231,35 @@ class Service(models.Model):
         """Representa el servicio dentro del administrador."""
 
         return self.name
+
+    @property
+    def card_image_url(self):
+        """Imagen de fondo para la tarjeta del catálogo.
+
+        Prioridad: imagen principal del servicio, portada de un
+        proyecto vinculado y, al final, una ilustración estática.
+        """
+
+        images = getattr(self, "active_images", None)
+        if images is None:
+            images = list(self.images.filter(is_active=True))
+        for item in images:
+            if item.image:
+                return item.image.url
+
+        projects = getattr(self, "active_projects", None)
+        if projects is None:
+            projects = list(
+                self.projects.filter(is_active=True)
+                .exclude(cover_image="")
+                .order_by("-is_featured", "-id")
+            )
+        for project in projects:
+            if project.cover_image:
+                return project.cover_image.url
+
+        name = self.slug if self.slug in SERVICE_CARD_FALLBACKS else "generico"
+        return static(f"images/services/{name}.webp")
 
     def save(self, *args, **kwargs):
         """Genera el slug y el mensaje inicial cuando faltan."""

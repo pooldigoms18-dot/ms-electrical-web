@@ -78,7 +78,14 @@
 
                     <div class="catalog-grid">
                         {% for service in category.active_services %}
-                            <article class="catalog-card">
+                            <article class="catalog-card catalog-card--media">
+                                <img
+                                    class="catalog-card-bg"
+                                    src="{{ service.card_image_url }}"
+                                    alt=""
+                                    loading="{% if forloop.parentloop.first %}eager{% else %}lazy{% endif %}"
+                                    decoding="async"
+                                >
                                 <div class="catalog-card-top">
                                     <span class="catalog-card-number">
                                         {{ forloop.counter|stringformat:"02d" }}

@@ -3,7 +3,9 @@
 from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404, render
 
-from .models import Service, ServiceCategory
+from apps.portfolio.models import Project
+
+from .models import Service, ServiceCategory, ServiceImage
 
 
 def service_list(request):
@@ -16,6 +18,22 @@ def service_list(request):
             category__is_active=True,
         )
         .select_related("category")
+        .prefetch_related(
+            Prefetch(
+                "images",
+                queryset=ServiceImage.objects.filter(is_active=True),
+                to_attr="active_images",
+            ),
+            Prefetch(
+                "projects",
+                queryset=(
+                    Project.objects.filter(is_active=True)
+                    .exclude(cover_image="")
+                    .order_by("-is_featured", "-id")
+                ),
+                to_attr="active_projects",
+            ),
+        )
         .order_by(
             "category__display_order",
             "display_order",
