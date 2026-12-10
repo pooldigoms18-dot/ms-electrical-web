@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from django.core.validators import FileExtensionValidator
 from django.db import models
 from django.utils.text import slugify
 
@@ -62,6 +63,15 @@ def project_gallery_upload_path(instance, filename):
         f"projects/{folder}/gallery/"
         f"{filename_slug}{extension}"
     )
+
+
+def project_video_upload_path(instance, filename):
+    """Guarda el video del proyecto en su propia carpeta."""
+
+    folder = instance.slug or slugify(instance.title) or "proyecto"
+    filename_slug = slugify(Path(filename).stem) or "video"
+
+    return f"projects/{folder}/video/{filename_slug}.mp4"
 
 
 class Project(models.Model):
@@ -171,6 +181,17 @@ class Project(models.Model):
         blank=True,
         help_text=(
             "Describe lo que aparece en la imagen principal."
+        ),
+    )
+
+    video = models.FileField(
+        "video del funcionamiento",
+        upload_to=project_video_upload_path,
+        blank=True,
+        validators=[FileExtensionValidator(["mp4"])],
+        help_text=(
+            "Opcional. MP4 corto (menos de 1 minuto y de 15 MB), "
+            "por ejemplo la apertura y cierre de una puerta."
         ),
     )
 

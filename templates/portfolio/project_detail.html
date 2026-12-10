@@ -187,6 +187,29 @@
                     </section>
                 {% endif %}
 
+                {% if project.video %}
+                    <section class="project-case-block">
+                        <p class="section-eyebrow">
+                            Video
+                        </p>
+
+                        <h2>
+                            Funcionamiento
+                        </h2>
+
+                        <video
+                            class="project-video"
+                            controls
+                            playsinline
+                            preload="none"
+                            {% if project.cover_image %}poster="{{ project.cover_image.url }}"{% endif %}
+                        >
+                            <source src="{{ project.video.url }}" type="video/mp4">
+                            Tu navegador no puede reproducir este video.
+                        </video>
+                    </section>
+                {% endif %}
+
                 {% if gallery_images %}
                     <section class="project-case-block">
                         <p class="section-eyebrow">

@@ -3287,3 +3287,14 @@ summary {
     position: absolute;
     inset: 0;
 }
+
+/* Video del proyecto */
+.project-video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    margin-top: 1.25rem;
+    border-radius: 1rem;
+    background: #0d1626;
+    box-shadow: 0 18px 45px rgba(15, 25, 40, 0.12);
+}

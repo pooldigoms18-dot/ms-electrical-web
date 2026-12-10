@@ -114,6 +114,7 @@ class ProjectAdmin(admin.ModelAdmin):
                 "fields": (
                     "cover_image",
                     "cover_alt_text",
+                    "video",
                 ),
             },
         ),
